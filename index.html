@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Media Player — Premium Music Experience</title>
+    <meta name="description"
+        content="A premium AI-powered music player with real-time audio visualization, smart playlists, and immersive sound.">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 lg:p-8 text-white overflow-hidden relative">
+
+    <!-- Background Decorators -->
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <!-- Main Player Container -->
+    <div
+        class="glass w-full max-w-7xl h-[92vh] rounded-3xl flex flex-col lg:flex-row overflow-hidden relative z-10 border border-white/20">
+
+        <!-- Left Sidebar: AI Assistant -->
+        <aside class="w-full lg:w-80 border-r border-white/10 flex flex-col p-6 hidden md:flex bg-black/10">
+            <div class="flex items-center gap-3 mb-6">
+                <div
+                    class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <h2 class="text-xl font-semibold tracking-wide">AI Search</h2>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-4 mb-4 pr-2 custom-scrollbar" id="chat-messages">
+                <!-- Welcome Message -->
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-white/20 flex-shrink-0 flex items-center justify-center border border-white/30">
+                        <i class="fa-solid fa-wand-magic-sparkles text-xs text-amber-200"></i></div>
+                    <div class="glass-panel p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed shadow-sm">
+                        Hi! I'm your AI Music Assistant. Search for any song or artist and I'll play it for you! Try
+                        typing <strong>"Blinding Lights"</strong> or <strong>"Daft Punk"</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative mt-auto" id="search-area">
+                <input type="text" id="search-input" placeholder="Search songs, artists..."
+                    class="ai-input w-full bg-black/20 border border-white/10 rounded-full py-3.5 px-5 pr-24 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-400/50 focus:border-transparent transition-all backdrop-blur-md shadow-inner">
+                <div class="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+                    <button id="search-btn"
+                        class="w-9 h-9 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 flex items-center justify-center transition-all shadow-md"
+                        title="Search">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center: Visualizer & Playback -->
+        <main class="flex-1 flex flex-col p-6 lg:p-10 relative bg-black/5 overflow-y-auto custom-scrollbar">
+            <!-- Top bar -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex gap-3">
+                    <span
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-500/20 uppercase"><i
+                            class="fa-solid fa-bolt mr-1"></i>Hi-Fi</span>
+                    <span
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider bg-white/10 backdrop-blur-md border border-white/20 text-white uppercase"><i
+                            class="fa-solid fa-headphones mr-1"></i>Preview</span>
+                </div>
+                <button id="settings-btn"
+                    class="w-11 h-11 rounded-full glass-button flex items-center justify-center text-lg shadow-sm group">
+                    <i class="fa-solid fa-sliders text-white/80 group-hover:text-white transition-colors"></i>
+                </button>
+            </div>
+
+            <!-- Visualizer Area -->
+            <div class="flex-1 flex flex-col items-center justify-center mb-6 mt-2">
+                <!-- Album Art & Waveform -->
+                <div
+                    class="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full flex items-center justify-center">
+                    <!-- Glow effect behind album -->
+                    <div id="album-glow"
+                        class="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 animate-spin-slow opacity-30 blur-2xl">
+                    </div>
+
+                    <!-- Spinning Album Art -->
+                    <div id="album-art"
+                        class="absolute inset-8 rounded-full bg-cover bg-center shadow-[0_0_50px_rgba(0,0,0,0.5)] z-10 animate-spin-slow border-4 border-white/10"
+                        style="background-image: url('https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=800&auto=format&fit=crop');">
+                        <!-- Center hole for vinyl look -->
+                        <div
+                            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-gray-900 rounded-full border border-white/20 shadow-inner">
+                        </div>
+                    </div>
+
+                    <!-- Overlaying waveform visualizer -->
+                    <div
+                        class="absolute inset-0 z-20 flex items-center justify-center opacity-90 drop-shadow-lg pointer-events-none">
+                        <canvas id="waveform" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center z-10">
+                    <h1 id="track-title"
+                        class="text-3xl md:text-5xl font-bold tracking-tight mb-2 drop-shadow-lg bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+                        Midnight City</h1>
+                    <p id="track-artist" class="text-white/70 text-lg md:text-xl font-medium tracking-wide">M83 • Hurry
+                        Up, We're Dreaming</p>
+                </div>
+            </div>
+
+            <!-- Playback Controls -->
+            <div
+                class="w-full max-w-2xl mx-auto glass-panel rounded-3xl p-5 lg:p-7 z-10 shadow-xl border border-white/10">
+                <!-- Progress -->
+                <div class="flex items-center gap-3 mb-5">
+                    <span id="current-time"
+                        class="text-xs text-white/70 font-medium font-mono w-10 text-right leading-none">0:00</span>
+                    <div class="flex-1 relative flex items-center progress-container" style="height: 20px;">
+                        <div
+                            class="w-full h-[5px] rounded-full overflow-hidden pointer-events-none absolute inset-y-0 my-auto z-10 bg-white/10 progress-track">
+                            <div id="progress-fill"
+                                class="h-full bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 rounded-full"
+                                style="width: 0%;"></div>
+                        </div>
+                        <input type="range" id="progress-slider" min="0" max="1000" value="0" step="1"
+                            class="absolute inset-0 w-full cursor-pointer z-20 m-0">
+                    </div>
+                    <span id="total-time"
+                        class="text-xs text-white/70 font-medium font-mono w-10 text-left leading-none">0:00</span>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center justify-center gap-6 md:gap-8">
+                    <button id="shuffle-btn"
+                        class="control-btn text-white/50 hover:text-white transition-all text-lg w-10 h-10 flex items-center justify-center"
+                        title="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+                    <button id="prev-btn"
+                        class="text-white/80 hover:text-white hover:scale-110 transition-all text-xl w-10 h-10 flex items-center justify-center"
+                        title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+                    <button id="play-btn"
+                        class="w-14 h-14 rounded-full bg-white text-purple-600 flex items-center justify-center text-xl shadow-[0_8px_24px_rgba(255,255,255,0.3)] hover:scale-105 hover:shadow-[0_8px_32px_rgba(255,255,255,0.5)] transition-all flex-shrink-0"
+                        title="Play/Pause">
+                        <i class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+                    <button id="next-btn"
+                        class="text-white/80 hover:text-white hover:scale-110 transition-all text-xl w-10 h-10 flex items-center justify-center"
+                        title="Next"><i class="fa-solid fa-forward-step"></i></button>
+                    <button id="repeat-btn"
+                        class="control-btn text-white/50 hover:text-white transition-all text-lg w-10 h-10 flex items-center justify-center"
+                        title="Repeat"><i class="fa-solid fa-repeat"></i></button>
+                </div>
+
+                <!-- Volume Control -->
+                <div class="flex items-center gap-3 mt-4 px-4 md:px-12">
+                    <button id="mute-btn"
+                        class="text-white/60 hover:text-white transition-colors w-6 flex items-center justify-center flex-shrink-0"
+                        title="Mute/Unmute">
+                        <i class="fa-solid fa-volume-high text-sm"></i>
+                    </button>
+                    <div class="flex-1 relative flex items-center h-5" id="volume-container">
+                        <input type="range" id="volume-slider" min="0" max="100" value="30" step="1">
+                        <!-- Volume tooltip -->
+                        <div id="volume-tooltip" class="volume-tooltip">30%</div>
+                    </div>
+                    <span id="volume-display" class="text-xs font-mono text-white/40 w-8 text-right">30%</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: Playlist -->
+        <aside class="w-full lg:w-80 border-l border-white/10 flex flex-col p-6 hidden lg:flex bg-black/10">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-semibold tracking-wide">Playlist</h2>
+                <!-- AI DJ Toggle -->
+                <div
+                    class="flex items-center gap-2 bg-purple-500/20 px-3 py-1.5 rounded-full border border-purple-500/30 shadow-inner" title="Toggle AI DJ to get automated track announcements in the chat">
+                    <span class="text-xs font-bold tracking-wide uppercase"><i
+                            class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-300"></i>AI DJ</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="aidj-toggle" class="sr-only peer" checked>
+                        <div
+                            class="w-9 h-5 bg-black/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-500">
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div id="playlist-container" class="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+                <!-- Playlist items will be dynamically rendered here -->
+                <div class="text-center text-white/40 text-sm py-10">
+                    <i class="fa-solid fa-music text-3xl mb-3 block opacity-30"></i>
+                    Loading tracks...
+                </div>
+            </div>
+        </aside>
+
+        <!-- AI Sound Lab Settings Modal (Hidden by default) -->
+        <div id="settings-modal"
+            class="absolute inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+            <div class="absolute inset-0 bg-black/50 backdrop-blur-md" id="settings-overlay"></div>
+            <div class="glass w-full max-w-md p-8 rounded-3xl relative transform translate-y-8 scale-95 transition-all duration-400 ease-out shadow-2xl border border-white/20"
+                id="settings-content">
+                <button id="close-settings"
+                    class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <h3 class="text-2xl font-bold mb-2 flex items-center"><i
+                        class="fa-solid fa-flask text-purple-400 mr-3 text-xl drop-shadow-[0_0_8px_rgba(168,85,247,0.8)]"></i>AI
+                    Sound Lab</h3>
+                <p class="text-sm text-white/60 mb-8 font-medium">Enhance your listening experience with AI processing.
+                </p>
+
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors">
+                        <div>
+                            <h4 class="font-bold text-white mb-0.5">AI-Upscaled Audio</h4>
+                            <p class="text-xs text-white/50">Real-time lossless resolution enhancement</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer ml-4">
+                            <input type="checkbox" id="upscale-toggle" class="sr-only peer" checked>
+                            <div
+                                class="w-11 h-6 bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-500 peer-checked:to-pink-500 shadow-inner">
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors">
+                        <div>
+                            <h4 class="font-bold text-white mb-0.5">Ambient Scene Matching</h4>
+                            <p class="text-xs text-white/50">Adapts EQ dynamically to your environment</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer ml-4">
+                            <input type="checkbox" id="ambient-toggle" class="sr-only peer">
+                            <div
+                                class="w-11 h-6 bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-500 peer-checked:to-pink-500 shadow-inner">
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/10 mt-2 px-3">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-white">Spatial Audio Depth</h4>
+                            <span id="spatial-value"
+                                class="text-xs font-mono text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded">70%</span>
+                        </div>
+                        <input type="range" id="spatial-slider" min="0" max="100" value="70"
+                            class="settings-range w-full">
+                        <div
+                            class="flex justify-between text-[10px] text-white/40 mt-2 font-medium uppercase tracking-wider">
+                            <span>Flat</span>
+                            <span>Immersive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Mobile Nav Bar (Bottom) -->
+    <div
+        class="fixed bottom-0 left-0 w-full glass rounded-t-2xl p-4 flex justify-around md:hidden z-40 border-t border-white/20">
+        <button class="text-white hover:text-white transition-colors flex flex-col items-center gap-1 group">
+            <div
+                class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                <i class="fa-solid fa-music text-lg"></i></div>
+            <span class="text-[10px] font-bold uppercase tracking-wide">Player</span>
+        </button>
+        <button class="text-white/50 hover:text-white transition-colors flex flex-col items-center gap-1 group">
+            <div
+                class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                <i class="fa-solid fa-list-ul text-lg"></i></div>
+            <span class="text-[10px] font-bold uppercase tracking-wide">Playlist</span>
+        </button>
+        <button class="text-white/50 hover:text-white transition-colors flex flex-col items-center gap-1 group">
+            <div
+                class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                <i class="fa-solid fa-robot text-lg"></i></div>
+            <span class="text-[10px] font-bold uppercase tracking-wide">AI DJ</span>
+        </button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
